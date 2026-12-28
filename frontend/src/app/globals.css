@@ -1,0 +1,564 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. The auth UI only uses these names (text-ink, bg-surface,
+ * border-line, bg-accent, text-danger, ...), so restyling the whole app is a
+ * matter of changing the values below.
+ */
+:root {
+  --c-paper: #ffffff;
+  --c-surface: #ffffff;
+  --c-ink: #0a0a0a;
+  --c-ink-muted: #5c5c5c;
+  --c-ink-subtle: #707070;
+  --c-line: #dcdcdc;
+  --c-accent: #0a0a0a;
+  --c-accent-hover: #333333;
+  --c-accent-soft: #f2f2ef;
+  --c-btn-ink: #ffffff;
+  --c-danger: #b42318;
+  --c-danger-soft: #fdeceb;
+
+  /* Washes of colour inside the line drawings. */
+  --art-lawn: #eef3ea;
+  --art-road: #f3f2ee;
+  --art-leaf: #d3e3d0;
+  --art-wall: #f3ecdf;
+  --art-roof: #efcfc0;
+  --art-blue: #d5e2f1;
+  --art-sun: #f9dc8c;
+  --art-kraft: #e3c493;
+  --art-hair: #4a3c35;
+  --art-skin: #e3bd9c;
+  --art-pin: #c2492f;
+  --art-cloud: #8fa4b6;
+  /* Always white, whatever the device is set to. */
+  color-scheme: only light;
+}
+
+@theme inline {
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-paper: var(--c-paper);
+  --color-surface: var(--c-surface);
+  --color-ink: var(--c-ink);
+  --color-ink-muted: var(--c-ink-muted);
+  --color-ink-subtle: var(--c-ink-subtle);
+  --color-line: var(--c-line);
+  --color-accent: var(--c-accent);
+  --color-accent-hover: var(--c-accent-hover);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-btn-ink: var(--c-btn-ink);
+  --color-danger: var(--c-danger);
+  --color-danger-soft: var(--c-danger-soft);
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+body {
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The header's rule fades in once the page moves under it. */
+.site-header {
+  border-bottom: 1px solid var(--c-line);
+}
+
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    animation: header-rule linear both;
+    animation-timeline: scroll();
+    animation-range: 0 4rem;
+  }
+}
+
+@keyframes header-rule {
+  from {
+    border-color: transparent;
+  }
+}
+
+.site-menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+
+/* ── Line drawings ────────────────────────────────────────────────────── */
+
+.art {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--sw, 1.5);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art .thin {
+  stroke-width: calc(var(--sw, 1.5) * 0.65);
+}
+
+.art .wash {
+  stroke: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Lines sketch themselves in; washes follow. --at is the start in seconds. */
+  .art .ln {
+    stroke-dasharray: 1 2;
+    animation: art-draw var(--dur, 1s) cubic-bezier(0.65, 0, 0.35, 1)
+      calc(var(--base, 0s) + var(--at, 0s)) both;
+  }
+
+  .art .wash,
+  .art .fade {
+    animation: art-fade 1.1s ease-out calc(var(--base, 0s) + var(--at, 0s)) both;
+  }
+
+  .art .pop {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: art-pop 0.7s cubic-bezier(0.34, 1.45, 0.64, 1)
+      calc(var(--base, 0s) + var(--at, 0s)) both;
+  }
+
+  .art .bob {
+    animation: art-bob 3s ease-in-out var(--at, 0s) infinite;
+  }
+
+  .art .drift {
+    animation: art-drift 16s ease-in-out infinite;
+  }
+
+  .art .rain {
+    animation: art-rain 0.9s linear infinite;
+  }
+
+  .art .tap {
+    animation: art-tap 1.1s ease-in-out infinite;
+  }
+
+  /* A card hanging from its strap, above the frame. */
+  .art .sway {
+    transform-origin: 0 -500px;
+    animation: art-sway 6s ease-in-out infinite;
+  }
+
+  /* Parts that change with what someone fills in. */
+  .art .shift {
+    transition:
+      fill 0.4s ease-out,
+      transform 0.8s cubic-bezier(0.34, 1.45, 0.64, 1);
+  }
+
+  .art .arrive {
+    animation: art-arrive 3.2s cubic-bezier(0.16, 1, 0.3, 1)
+      calc(var(--base, 0s) + var(--at, 0s)) both;
+  }
+
+  .art .arrive .spin {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: art-spin 3.2s cubic-bezier(0.16, 1, 0.3, 1)
+      calc(var(--base, 0s) + var(--at, 0s)) both;
+  }
+
+  /* Drawings lower on the page wait until they are on screen. */
+  [data-sketch]:not([data-seen]) .art :is(.ln, .wash, .fade, .pop) {
+    animation-play-state: paused;
+  }
+
+  .reveal {
+    animation: reveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--at, 0s) both;
+  }
+}
+
+@keyframes art-draw {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes art-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes art-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0);
+  }
+}
+
+@keyframes art-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes art-drift {
+  50% {
+    transform: translateX(-12px);
+  }
+}
+
+@keyframes art-rain {
+  from {
+    transform: translate(3px, -9px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-3px, 9px);
+    opacity: 0;
+  }
+}
+
+@keyframes art-tap {
+  50% {
+    transform: rotate(-38deg);
+  }
+}
+
+@keyframes art-sway {
+  from,
+  to {
+    transform: rotate(-0.9deg);
+  }
+  50% {
+    transform: rotate(0.9deg);
+  }
+}
+
+@keyframes art-arrive {
+  from {
+    transform: translateX(-820px);
+  }
+}
+
+@keyframes art-spin {
+  from {
+    transform: rotate(-2880deg);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+/* ── One day in town ──────────────────────────────────────────────────── */
+
+.day-stage {
+  padding-block: 5rem;
+}
+
+.day-street {
+  display: grid;
+  gap: 5rem 2.5rem;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 3.5rem 1.5rem 0;
+}
+
+.day-ground {
+  border-bottom: 1.5px solid var(--c-ink);
+}
+
+.day-picture {
+  width: 100%;
+  overflow: visible;
+}
+
+.day-road {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .day-street {
+    grid-template-columns: 1fr 1fr;
+    padding-inline: 2.5rem;
+  }
+}
+
+/*
+ * Wide screens: the street holds still and slides sideways as you scroll,
+ * with the jeepney driving through it. Otherwise the stops are a plain list.
+ * SiteMotion uses the same query.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 38rem) {
+  .day-track {
+    height: 420svh;
+  }
+
+  .day-stage {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    padding-block: 6.5rem 0;
+    overflow: clip;
+  }
+
+  .day-street {
+    display: flex;
+    flex: 1;
+    width: max-content;
+    max-width: none;
+    min-height: 0;
+    gap: 0;
+    margin: 0;
+    padding: 2.5rem 30vw 0 max(2.5rem, (100% - 80rem) / 2 + 2.5rem);
+    will-change: transform;
+  }
+
+  .day-stop {
+    width: max(44rem, 56vw);
+  }
+
+  .day-ground {
+    flex: 1;
+    min-height: 0;
+    border: 0;
+  }
+
+  .day-picture {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+
+  .day-road {
+    display: block;
+    height: 8.5rem;
+  }
+}
+
+/* ── Job board ────────────────────────────────────────────────────────── */
+
+.job-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+}
+
+.job-card:has(a:focus-visible) {
+  outline: 2px solid var(--c-ink);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .job-card:hover {
+    border-color: var(--c-ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .job-card {
+    animation: job-card-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    transition: border-color 0.3s;
+  }
+}
+
+@keyframes job-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* ── Navigation ───────────────────────────────────────────────────────── */
+
+/*
+ * Menus that slide in on small screens. --away is where they wait: the admin
+ * drawer past the left edge, the members' sheet below the bottom one.
+ */
+.nav-panel {
+  position: fixed;
+  max-width: none;
+  max-height: none;
+  background: var(--c-surface);
+  color: var(--c-ink);
+}
+
+.nav-drawer {
+  --away: translateX(-100%);
+  inset: 0 auto 0 0;
+  width: min(18rem, 85vw);
+  height: 100dvh;
+}
+
+.nav-sheet {
+  --away: translateY(100%);
+  inset: auto 0 0;
+  width: 100%;
+  max-height: 85dvh;
+  border-radius: 1rem 1rem 0 0;
+}
+
+.nav-panel::backdrop {
+  background: rgb(10 10 10 / 0.4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-panel {
+    transform: var(--away);
+    transition:
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+  }
+
+  .nav-panel::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.35s ease-out,
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+  }
+
+  .nav-panel[open] {
+    transform: none;
+  }
+
+  .nav-panel[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .nav-panel[open] {
+      transform: var(--away);
+    }
+
+    .nav-panel[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* Links arrive one after another; --i is the link's place in the list. */
+  .admin-nav-item {
+    animation: admin-nav-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1)
+      calc(var(--i, 0) * 35ms) backwards;
+  }
+
+  .admin-page {
+    animation: admin-page-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
+@keyframes admin-nav-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-0.75rem);
+  }
+}
+
+@keyframes admin-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* ── Admin tables ─────────────────────────────────────────────────────── */
+
+/* Hangs from the button that opened it; centred in browsers that can't. */
+.row-menu {
+  margin: auto;
+}
+
+@supports (position-area: bottom) {
+  .row-menu {
+    inset: auto;
+    margin: 0.25rem 0;
+    position-area: bottom span-left;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+.action-dialog::backdrop {
+  background: rgb(10 10 10 / 0.4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row-menu:popover-open,
+  .action-dialog[open] {
+    animation: admin-pop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .action-dialog[open]::backdrop {
+    animation: art-fade 0.18s ease-out;
+  }
+}
+
+@keyframes admin-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Printing a post: just the post, without the site around it. */
+@media print {
+  .site-header,
+  .no-print {
+    display: none !important;
+  }
+
+  .post-page {
+    padding-top: 0 !important;
+  }
+
+  .post-page *,
+  .post-page *::before {
+    animation: none !important;
+  }
+
+  .post-page section,
+  .post-page li,
+  .post-page tr {
+    break-inside: avoid;
+  }
+}
