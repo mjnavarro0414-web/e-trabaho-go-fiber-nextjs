@@ -8,6 +8,7 @@ import {
   validationErrorState,
 } from "@/lib/action-error";
 import { auth, enabledSocialProviders } from "@/lib/authentication/auth";
+import { botCheckError } from "@/lib/authentication/bot-check";
 import { getClientIp, rateLimit } from "@/lib/authentication/rate-limit";
 import { EMAIL_VERIFICATION_REQUIRED } from "@/lib/authentication/verification";
 import { routes, safeCallbackUrl } from "@/lib/routes";
@@ -65,6 +66,9 @@ export async function signInAction(
   ]);
   if (!limit.success) return rateLimitedState(limit.retryAfterSeconds, fields);
 
+  const bot = await botCheckError(formData, fields);
+  if (bot) return bot;
+
   try {
     await auth.api.signInEmail({
       body: { email, password, rememberMe, callbackURL: routes.verifyEmail },
@@ -108,6 +112,9 @@ export async function signUpAction(
     },
   ]);
   if (!limit.success) return rateLimitedState(limit.retryAfterSeconds, fields);
+
+  const bot = await botCheckError(formData, fields);
+  if (bot) return bot;
 
   try {
     // With requireEmailVerification, an existing email returns a fake success

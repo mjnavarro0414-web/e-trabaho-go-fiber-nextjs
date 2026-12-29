@@ -26,19 +26,20 @@ it("counts what happened, and what is stuck", async () => {
     status: "requested" | "accepted" | "completed",
     createdAt: Date,
     scheduledOn: string,
+    timeSlot: "morning" | "afternoon" = "morning",
   ) =>
     db
       .insert(booking)
       .values({
         clientId: "client", providerId: "provider", categoryId: 1,
-        description: "Roof", barangay: "Poblacion", timeSlot: "morning",
+        description: "Roof", barangay: "Poblacion", timeSlot,
         status, createdAt, scheduledOn,
       })
       .returning({ id: booking.id });
   await add("requested", noon("2027-03-18"), "2027-03-25"); // waiting two days
-  await add("requested", noon("2027-03-19"), "2027-03-25"); // only one
+  await add("requested", noon("2027-03-19"), "2027-03-25", "afternoon"); // only one
   await add("requested", noon("2027-03-10"), "2027-03-12"); // day already passed
-  await add("accepted", noon("2027-03-01"), "2027-03-12"); // eight days late
+  await add("accepted", noon("2027-03-01"), "2027-03-12", "afternoon"); // eight days late
   await add("accepted", noon("2027-03-01"), "2027-03-13"); // seven, still fine
   // 1 AM on the 14th here is still the 13th in UTC.
   const [done] = await add("completed", new Date("2027-03-14T01:00:00+08:00"), "2027-03-15");

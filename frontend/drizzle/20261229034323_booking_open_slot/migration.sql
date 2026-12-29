@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "booking_open_slot_key" ON "booking" ("client_id","provider_id","scheduled_on","time_slot") WHERE "status" in ('requested', 'accepted');

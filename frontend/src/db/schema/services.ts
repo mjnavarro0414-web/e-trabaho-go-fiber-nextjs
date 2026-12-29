@@ -12,6 +12,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -223,6 +224,12 @@ export const booking = pgTable(
   (table) => [
     index("booking_client_id_status_idx").on(table.clientId, table.status),
     index("booking_provider_id_status_idx").on(table.providerId, table.status),
+    // One open request or job per client, provider, day and time. The action
+    // checks first for a friendly message; this stops two requests sent at
+    // once from both getting in.
+    uniqueIndex("booking_open_slot_key")
+      .on(table.clientId, table.providerId, table.scheduledOn, table.timeSlot)
+      .where(sql`${table.status} in ('requested', 'accepted')`),
     check(
       "booking_two_people_check",
       sql`${table.clientId} <> ${table.providerId}`,

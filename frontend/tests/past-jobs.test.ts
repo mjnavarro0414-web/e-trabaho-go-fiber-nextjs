@@ -35,7 +35,7 @@ it("lists accepted jobs that are over, with both reviews", async () => {
   // None of these are their past jobs.
   await add("2027-01-06", { status: "cancelled", cancelledBy: "client" });
   await add("2027-01-06", { status: "accepted", acceptedAt });
-  await add("2027-01-06", { status: "requested" });
+  await add("2027-01-06", { status: "requested", timeSlot: "afternoon" });
   await add("2027-01-06", { status: "declined" });
   await add("2027-01-06", { status: "completed", acceptedAt, providerId: "other" });
   await db.insert(review).values([

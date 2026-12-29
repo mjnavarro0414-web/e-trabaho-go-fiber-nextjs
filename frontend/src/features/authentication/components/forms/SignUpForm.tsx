@@ -1,17 +1,16 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Turnstile } from "@marsidev/react-turnstile";
 import { Check } from "lucide-react";
 
 import { signUpAction } from "@/actions/auth";
 import { useT } from "@/lib/i18n/client";
-import { CAPTCHA_ENABLED } from "@/lib/authentication/captcha";
 
 import { initialFormState } from "@/lib/form-state";
 import { FormMessage } from "@/components/ui/Notice";
 import { Field } from "@/components/ui/Field";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { useBotCheck } from "../BotCheck";
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -38,7 +37,7 @@ function PasswordHint({ length }: { length: number }) {
 export function SignUpForm() {
   const t = useT();
   const [state, formAction] = useActionState(signUpAction, initialFormState);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const { botCheck, waiting } = useBotCheck(state);
   const [passwordLength, setPasswordLength] = useState(0);
 
   return (
@@ -50,15 +49,6 @@ export function SignUpForm() {
       noValidate
       className="grid gap-6"
     >
-      {CAPTCHA_ENABLED ? (
-        <input
-          type="hidden"
-          name="captchaToken"
-          value={captchaToken ?? ""}
-          readOnly
-        />
-      ) : null}
-
       <div className="grid gap-5">
         <FormMessage state={state} />
         <Field
@@ -87,19 +77,11 @@ export function SignUpForm() {
       </div>
 
       <div className="grid gap-3">
-        {CAPTCHA_ENABLED ? (
-          <Turnstile
-            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
-            // Fill the column so the widget lines up with the inputs and the button.
-            options={{ size: "flexible", theme: "light" }}
-            onSuccess={setCaptchaToken}
-            onExpire={() => setCaptchaToken(null)}
-          />
-        ) : null}
+        {botCheck}
 
         <SubmitButton
           pendingLabel={t("Creating account…")}
-          disabled={CAPTCHA_ENABLED && !captchaToken}
+          disabled={waiting}
         >
           {t("Create account")}
         </SubmitButton>

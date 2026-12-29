@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { db } from "@/db";
+import { isUniqueViolation } from "@/db/errors";
 import { booking, category, post, review, servicePost } from "@/db/schema";
 import { getAccount } from "@/features/accounts/account";
 import { manilaToday } from "@/features/jobs/dates";
@@ -248,6 +249,9 @@ export async function requestBookingAction(
       .returning({ id: booking.id });
     if (added) emailAboutBooking(added.id, "requested");
   } catch (error) {
+    // The same request sent twice at once: the check above missed it.
+    if (isUniqueViolation(error, "booking_open_slot_key"))
+      return fail("You already asked this service provider for that day and time.");
     return authErrorState(error, fields);
   }
 

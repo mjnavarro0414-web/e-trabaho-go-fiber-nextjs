@@ -463,7 +463,8 @@ export const tl: Messages = {
   Account: "Account",
   "An independent project. It is not an official website of the municipal government.":
     "Hiwalay na proyekto ito. Hindi ito opisyal na website ng pamahalaang bayan.",
-  "Back to top ↑": "Bumalik sa itaas ↑",
+  "Back to top": "Bumalik sa itaas",
+  "Browse jobs": "Tingnan ang mga trabaho",
   Home: "Home",
   Main: "Pangunahin",
   "Get started": "Magsimula",
@@ -1060,6 +1061,8 @@ export const tl: Messages = {
     "Suspendido ang account na ito. Makipag-ugnayan sa support kung sa tingin mo ay mali ito.",
   "Something went wrong on our side. Try again in a moment.":
     "May nangyaring mali sa amin. Subukan ulit maya-maya.",
+  "We couldn't confirm you're not a bot. Wait for the check to finish, then try again.":
+    "Hindi namin matiyak na hindi ka bot. Hintaying matapos ang pagsusuri, saka subukan ulit.",
   "Too many attempts. Try again in {n} seconds.":
     "Masyadong maraming subok. Subukan ulit pagkalipas ng {n} segundo.",
   "Too many attempts. Try again in {n} minute.":

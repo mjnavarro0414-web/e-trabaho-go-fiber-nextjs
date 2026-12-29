@@ -11,7 +11,8 @@ vi.mock("@/db", async () => {
   const client = new PGlite();
   for (const folder of readdirSync("drizzle").sort())
     await client.exec(readFileSync(`drizzle/${folder}/migration.sql`, "utf8"));
-  const db = drizzle({ client });
+  const { relations } = await import("@/db/schema");
+  const db = drizzle({ client, relations });
   // Neon's driver sends a batch as one transaction; do the same here.
   const batch = async (queries: PromiseLike<unknown>[]) => {
     await client.exec("begin");

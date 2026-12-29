@@ -7,7 +7,7 @@ A starting point for new projects that need production-ready authentication.
 ## What's included
 
 - **Email + password**: sign up, sign in ("keep me signed in"), sign out
-- **Email verification** (off for now, `lib/authentication/verification.ts`), with resend
+- **Email verification** (`lib/authentication/verification.ts`), with resend
 - **Password reset**: request link, choose new password, "password changed" email, all sessions revoked
 - **Settings page**: change password, list devices, sign out one or all other devices
 - **Social sign-in**: GitHub and Google, shown only when their keys are set
@@ -15,7 +15,7 @@ A starting point for new projects that need production-ready authentication.
 - **Users admin page** (`/admin/users`): search, change role, suspend/restore
 - **Rate limiting**: Better Auth's own for `/api/auth/*`, plus a Postgres-backed limiter for server actions (per IP and per email)
 - **Breached-password check** (`haveIBeenPwned` plugin)
-- **Optional Cloudflare Turnstile** captcha (`CAPTCHA_ENABLED` in `lib/authentication/captcha.ts`)
+- **Cloudflare Turnstile** bot check, on when its keys are set and required on a public site (`lib/authentication/bot-check.ts`)
 - **JWT for a separate backend** (`jwt` plugin, Ed25519, 15 min): `lib/api.ts` calls `API_URL` with a bearer token; the backend verifies it against `/api/auth/jwks`
 - **Emails** through Resend; without a key in development they're printed to the server console
 - Security headers, open-redirect-safe `callbackUrl`, and no account enumeration through responses or timing
@@ -50,8 +50,8 @@ npm run db:migrate            # creates the auth tables (migration is in drizzle
 npm run dev
 ```
 
-Sign up at http://localhost:3000/sign-up. Email verification is off for now, so you are
-signed in right away. Then make yourself the owner:
+Sign up at http://localhost:3000/sign-up. Open the link sent to your email; if it can't be
+delivered, it is printed in the terminal running the site. Then make yourself the owner:
 
 ```bash
 npm run set-owner -- you@example.com
@@ -82,8 +82,8 @@ What this boilerplate contains, the defaults it ships with, and what has and has
   Credential endpoints are disabled over HTTP (`disabledPaths`); forms go through server actions.
 - **Settings page**: change password, list devices, sign out one or all other devices.
 - **Users admin page** (`/admin/users`): search, change role, suspend/restore.
-- **Better Auth plugins**: `admin` (roles), `haveIBeenPwned`, `jwt` (Ed25519, 15 min), optional
-  Turnstile `captcha`, and `nextCookies` (always last).
+- **Better Auth plugins**: `admin` (roles), `haveIBeenPwned`, `jwt` (Ed25519, 15 min), and
+  `nextCookies` (always last).
 - **Resend emails** (verification, reset, password changed); printed to the console in
   development without a key.
 - **`lib/api.ts`**: calls a separate backend (`API_URL`) with a short-lived JWT, verified against
@@ -98,8 +98,8 @@ What this boilerplate contains, the defaults it ships with, and what has and has
 | Roles | `user`, `admin`, `owner` | `src/lib/authentication/permissions.ts` |
 | Permissions | one example `project` resource | `statement` in `permissions.ts` |
 | Signed-in home | users page for owners, dashboard for everyone else | `homeFor()` in `home.ts` |
-| Email verification | **off** (for now) | `src/lib/authentication/verification.ts` |
-| Captcha (Turnstile) | off | `src/lib/authentication/captcha.ts` |
+| Email verification | on | `src/lib/authentication/verification.ts` |
+| Captcha (Turnstile) | on when its keys are set | `.env` |
 | Social sign-in buttons | shown only when GitHub/Google keys are set | `.env` |
 | Emails | verification, reset, password changed | `src/lib/authentication/email.ts` |
 | Brand | plain text app name | `src/lib/site.ts` |

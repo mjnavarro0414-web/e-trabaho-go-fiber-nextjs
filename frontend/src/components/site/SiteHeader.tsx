@@ -143,8 +143,19 @@ function Brand({ onClick }: { onClick?: () => void }) {
     <Link
       href={routes.home}
       onClick={onClick}
-      className="font-serif text-2xl font-light tracking-tight whitespace-nowrap"
+      className="flex items-center gap-0.5 font-serif text-2xl font-light tracking-tight whitespace-nowrap"
     >
+      {/* A plain <img> keeps the SVG's own CSS animation running. The file has
+          room around the tools for the swing and shadow, hence the -ml. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo-animated.svg"
+        alt=""
+        aria-hidden
+        width={56}
+        height={56}
+        className="-my-2 -ml-3 size-14 shrink-0"
+      />
       {siteConfig.name}
     </Link>
   );

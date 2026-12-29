@@ -106,7 +106,7 @@ beforeEach(async () => {
 describe("deleting an account", () => {
   it("removes a client, and leaves the provider's records without them", async () => {
     const ahead = await book({ status: "accepted", acceptedAt: new Date() });
-    const waiting = await book();
+    const waiting = await book({ timeSlot: "afternoon" });
     const done = await book({ status: "completed", scheduledOn: addDays(today, -9) });
     const reportedOn = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
     const missed = await book({
@@ -178,7 +178,7 @@ describe("deleting an account", () => {
     }).returning();
     await db.insert(servicePost).values({ postId: need!.id, intent: "need", priceUnit: "job" });
     const ahead = await book({ status: "accepted", acceptedAt: new Date(), postId: need!.id });
-    const waiting = await book();
+    const waiting = await book({ timeSlot: "afternoon" });
     // Another provider's booking isn't touched.
     await db.insert(serviceProvider).values({ userId: "other", headline: "Mason" });
     const theirs = await book({ providerId: "other" });

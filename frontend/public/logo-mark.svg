@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t">
+  <title id="t">E-Trabaho</title>
+  <!-- Sun wash, set slightly off-register like the site's line drawings -->
+  <circle cx="35" cy="29" r="17" fill="#f9dc8c"/>
+  <g stroke="#0a0a0a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Wrench -->
+    <g transform="rotate(45 32 32)">
+      <path fill="#d5e2f1" d="M29.1 7A8.5 8.5 0 0 0 29.5 23.1V52a2.5 2.5 0 0 0 5 0V23.1A8.5 8.5 0 0 0 34.9 7L34 13H30Z"/>
+      <circle cx="32" cy="48" r="1.2" fill="none" stroke-width="2"/>
+    </g>
+    <!-- Hammer -->
+    <g transform="rotate(-45 32 32)">
+      <rect x="29.5" y="19" width="5" height="37" rx="2.5" fill="#e3c493"/>
+      <rect x="19" y="9" width="26" height="10" rx="2" fill="#fff"/>
+      <rect x="40" y="9" width="5" height="10" rx="1.5" fill="#c2492f"/>
+    </g>
+  </g>
+</svg>

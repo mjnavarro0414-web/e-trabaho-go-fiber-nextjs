@@ -1,8 +1,11 @@
 /**
- * Whether the sign-in and sign-up forms show Cloudflare Turnstile and wait for it before submitting.
+ * Whether the sign-in and sign-up forms ask Cloudflare Turnstile to check for bots.
  *
- * Off for now: the forms submit without the bot check, and the server does not load the captcha
- * plugin. To turn it back on, set this to true; it needs NEXT_PUBLIC_TURNSTILE_SITE_KEY and
- * TURNSTILE_SECRET_KEY to be set. Rate limits on both forms stay on either way.
+ * On as soon as NEXT_PUBLIC_TURNSTILE_SITE_KEY is set (with TURNSTILE_SECRET_KEY; env.ts wants
+ * both or neither, and both on a public site). The site key is built into the pages, so build
+ * again after changing it. Rate limits on both forms stay on either way.
+ *
+ * The answer is checked in bot-check.ts, not by Better Auth's captcha plugin: that one only sees
+ * requests to /api/auth/*, and these forms use server actions.
  */
-export const CAPTCHA_ENABLED = false;
+export const CAPTCHA_ENABLED = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);

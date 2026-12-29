@@ -1,12 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
-import { Turnstile } from "@marsidev/react-turnstile";
+import { useActionState } from "react";
 
 import { signInAction } from "@/actions/auth";
 import { useT } from "@/lib/i18n/client";
-import { CAPTCHA_ENABLED } from "@/lib/authentication/captcha";
 
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { initialFormState } from "@/lib/form-state";
@@ -14,25 +12,18 @@ import { routes } from "@/lib/routes";
 import { FormMessage } from "@/components/ui/Notice";
 import { Field } from "@/components/ui/Field";
 import { textLink } from "../AuthHeading";
+import { useBotCheck } from "../BotCheck";
 
 export function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
   const t = useT();
   const [state, formAction] = useActionState(signInAction, initialFormState);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const { botCheck, waiting } = useBotCheck(state);
 
   return (
     // Same spacing as the sign-up form: 20px between fields, 12px inside the captcha + button group, 24px between groups.
     <form action={formAction} noValidate className="grid gap-6">
       {callbackUrl ? (
         <input type="hidden" name="callbackUrl" value={callbackUrl} />
-      ) : null}
-      {CAPTCHA_ENABLED ? (
-        <input
-          type="hidden"
-          name="captchaToken"
-          value={captchaToken ?? ""}
-          readOnly
-        />
       ) : null}
 
       <div className="grid gap-5">
@@ -75,19 +66,11 @@ export function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
       </div>
 
       <div className="grid gap-3">
-        {CAPTCHA_ENABLED ? (
-          <Turnstile
-            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
-            // Fill the column so the widget lines up with the inputs and the button.
-            options={{ size: "flexible", theme: "light" }}
-            onSuccess={setCaptchaToken}
-            onExpire={() => setCaptchaToken(null)}
-          />
-        ) : null}
+        {botCheck}
 
         <SubmitButton
           pendingLabel={t("Signing in…")}
-          disabled={CAPTCHA_ENABLED && !captchaToken}
+          disabled={waiting}
         >
           {t("Sign in")}
         </SubmitButton>

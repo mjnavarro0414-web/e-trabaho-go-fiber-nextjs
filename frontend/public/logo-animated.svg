@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="192" height="192" role="img" aria-labelledby="t">
+  <title id="t">E-Trabaho</title>
+  <style>
+    /* Each tool is first sketched in ink (pathLength="1" on every shape),
+       then its colour washes in. Hidden until its turn, so round line caps
+       don't show as dots. */
+    .draw {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      opacity: 0;
+      fill-opacity: 0;
+      animation:
+        draw var(--dur) cubic-bezier(.65, 0, .35, 1) var(--delay) forwards,
+        tint .45s ease-out calc(var(--delay) + var(--dur)) forwards;
+    }
+    .wrench { --dur: 1s;   --delay: 0s; }
+    .hole   { --dur: .3s;  --delay: .8s; }
+    .handle { --dur: .6s;  --delay: .35s; }
+    .head   { --dur: .55s; --delay: .8s; }
+
+    .wash {
+      transform-origin: 35px 29px;
+      transform: scale(0);
+      animation: pop .8s cubic-bezier(.34, 1.56, .64, 1) .55s forwards;
+    }
+    .face {
+      transform-origin: 42.5px 14px;
+      transform: scale(0);
+      animation: pop .35s cubic-bezier(.34, 1.8, .64, 1) 1.3s forwards;
+    }
+
+    /* The hammer winds up and strikes. Pivot = end of its handle. */
+    .swing {
+      transform-origin: 48.3px 48.3px;
+      animation: swing .95s 1.55s both;
+    }
+    /* The wrench takes the hit. */
+    .nudge {
+      transform-origin: 32px 32px;
+      animation: nudge .35s ease-out 2.2s both;
+    }
+    /* Sparks fly from the point of impact. */
+    .spark {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      opacity: 0;
+      animation: spark .55s cubic-bezier(.3, 0, .2, 1) var(--delay) forwards;
+    }
+    .spark-1 { --delay: 2.2s; }
+    .spark-2 { --delay: 2.23s; }
+    .spark-3 { --delay: 2.26s; }
+
+    /* After that it hovers, forever. */
+    .float {
+      animation: float 1.8s ease-in-out 3s infinite alternate;
+    }
+    .shadow {
+      transform-origin: 48px 84px;
+      animation:
+        shadow-in .9s ease-out .3s both,
+        shadow-float 1.8s ease-in-out 3s infinite alternate;
+    }
+
+    @keyframes draw {
+      from { stroke-dashoffset: 1; opacity: 1; }
+      to   { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes tint { to { fill-opacity: 1; } }
+    @keyframes pop  { to { transform: scale(1); } }
+    @keyframes swing {
+      0%   { transform: rotate(0);       animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+      48%  { transform: rotate(-38deg);  animation-timing-function: cubic-bezier(.7, 0, 1, .6); }
+      68%  { transform: rotate(7deg);    animation-timing-function: ease-out; }
+      84%  { transform: rotate(-3deg);   animation-timing-function: ease-in-out; }
+      100% { transform: rotate(0); }
+    }
+    @keyframes nudge {
+      0%   { transform: rotate(0); }
+      30%  { transform: translate(1.5px, -1px) rotate(6deg); }
+      65%  { transform: translate(-.5px, .3px) rotate(-2deg); }
+      100% { transform: rotate(0); }
+    }
+    @keyframes spark {
+      0%   { stroke-dashoffset: 1;  opacity: 1; }
+      50%  { stroke-dashoffset: 0;  opacity: 1; }
+      100% { stroke-dashoffset: -1; opacity: 1; }
+    }
+    @keyframes float { to { transform: translateY(-3px); } }
+    @keyframes shadow-in {
+      from { transform: scale(.2); opacity: 0; }
+      to   { transform: scale(1);  opacity: 1; }
+    }
+    @keyframes shadow-float { to { transform: scale(.85); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .draw, .wash, .face, .swing, .nudge, .float, .shadow {
+        animation: none; stroke-dashoffset: 0; opacity: 1; fill-opacity: 1; transform: none;
+      }
+      .spark { animation: none; opacity: 0; }
+    }
+  </style>
+
+  <!-- Shadow on the ground -->
+  <ellipse class="shadow" cx="48" cy="84" rx="20" ry="2.6" fill="#0a0a0a" fill-opacity=".14"/>
+
+  <g class="float">
+    <g transform="translate(16 16)">
+      <circle class="wash" cx="35" cy="29" r="17" fill="#f9dc8c"/>
+
+      <g stroke="#0a0a0a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+        <!-- Wrench -->
+        <g class="nudge">
+          <g transform="rotate(45 32 32)">
+            <path class="draw wrench" pathLength="1" fill="#d5e2f1"
+                  d="M29.1 7A8.5 8.5 0 0 0 29.5 23.1V52a2.5 2.5 0 0 0 5 0V23.1A8.5 8.5 0 0 0 34.9 7L34 13H30Z"/>
+            <circle class="draw hole" pathLength="1" cx="32" cy="48" r="1.2" fill="none" stroke-width="2"/>
+          </g>
+        </g>
+
+        <!-- Hammer -->
+        <g class="swing">
+          <g transform="rotate(-45 32 32)">
+            <rect class="draw handle" pathLength="1" x="29.5" y="19" width="5" height="37" rx="2.5" fill="#e3c493"/>
+            <rect class="draw head" pathLength="1" x="19" y="9" width="26" height="10" rx="2" fill="#fff"/>
+            <rect class="face" x="40" y="9" width="5" height="10" rx="1.5" fill="#c2492f"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- Sparks, where the hammer meets the wrench -->
+      <g fill="none" stroke="#c2492f" stroke-width="2" stroke-linecap="round">
+        <path class="spark spark-1" pathLength="1" d="M32 8V1"/>
+        <path class="spark spark-2" pathLength="1" d="M27 9.5 22.5 5"/>
+        <path class="spark spark-3" pathLength="1" d="M37 9.5 41.5 5"/>
+      </g>
+    </g>
+  </g>
+</svg>

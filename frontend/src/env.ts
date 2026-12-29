@@ -45,6 +45,8 @@ const envSchema = z
     GOOGLE_CLIENT_ID: optionalString,
     GOOGLE_CLIENT_SECRET: optionalString,
 
+    // Read in the browser too (lib/authentication/captcha.ts); here only to be checked.
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: optionalString,
     TURNSTILE_SECRET_KEY: optionalString,
   })
   .superRefine((env, ctx) => {
@@ -57,9 +59,30 @@ const envSchema = z
       });
     }
 
+    // A production build tried out on this computer may go without these.
+    const { protocol, hostname } = new URL(env.BETTER_AUTH_URL);
+    const isPublic =
+      env.NODE_ENV === "production" && !["localhost", "127.0.0.1"].includes(hostname);
+    const required = (path: keyof typeof env, message: string) =>
+      ctx.addIssue({ code: "custom", path: [path], message });
+
+    if (isPublic && protocol !== "https:")
+      required("BETTER_AUTH_URL", "A public site must use https, or nobody stays signed in");
+    if (isPublic && /@resend\.dev\b/i.test(env.EMAIL_FROM))
+      required(
+        "EMAIL_FROM",
+        "Use an address on your own domain, verified in Resend. The resend.dev address only reaches your own inbox, so nobody else could confirm their email",
+      );
+    if (isPublic && !env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
+      required(
+        "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
+        "Required on a public site for the bot check. Get both Turnstile keys from the Cloudflare dashboard",
+      );
+
     const pairs = [
       ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"],
       ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+      ["NEXT_PUBLIC_TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"],
     ] as const;
 
     for (const [id, secret] of pairs) {

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" width="300" height="64" role="img" aria-labelledby="t">
+  <title id="t">E-Trabaho</title>
+  <circle cx="35" cy="29" r="17" fill="#f9dc8c"/>
+  <g stroke="#0a0a0a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(45 32 32)">
+      <path fill="#d5e2f1" d="M29.1 7A8.5 8.5 0 0 0 29.5 23.1V52a2.5 2.5 0 0 0 5 0V23.1A8.5 8.5 0 0 0 34.9 7L34 13H30Z"/>
+      <circle cx="32" cy="48" r="1.2" fill="none" stroke-width="2"/>
+    </g>
+    <g transform="rotate(-45 32 32)">
+      <rect x="29.5" y="19" width="5" height="37" rx="2.5" fill="#e3c493"/>
+      <rect x="19" y="9" width="26" height="10" rx="2" fill="#fff"/>
+      <rect x="40" y="9" width="5" height="10" rx="1.5" fill="#c2492f"/>
+    </g>
+  </g>
+  <!-- Wordmark in the site's serif (Fraunces, light) -->
+  <text x="68" y="43" fill="#0a0a0a"
+        font-family="Fraunces, Georgia, 'Times New Roman', serif"
+        font-size="38" font-weight="300" letter-spacing="-0.8">E-Trabaho</text>
+</svg>

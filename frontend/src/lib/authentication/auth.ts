@@ -1,7 +1,7 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { admin, captcha, haveIBeenPwned, jwt } from "better-auth/plugins";
+import { admin, haveIBeenPwned, jwt } from "better-auth/plugins";
 
 import { db } from "@/db";
 import * as schema from "@/db/schema";
@@ -15,7 +15,6 @@ import {
 } from "@/lib/authentication/email";
 
 import { siteConfig } from "@/lib/site";
-import { CAPTCHA_ENABLED } from "./captcha";
 import { ac, DEFAULT_ROLE, roles } from "./permissions";
 import { EMAIL_VERIFICATION_REQUIRED } from "./verification";
 
@@ -171,18 +170,6 @@ export const auth = betterAuth({
       // don't attach one to every get-session response.
       disableSettingJwtHeader: true,
     }),
-    // Off by default: see CAPTCHA_ENABLED.
-    ...(CAPTCHA_ENABLED
-      ? [
-          captcha({
-            provider: "cloudflare-turnstile",
-            secretKey: env.TURNSTILE_SECRET_KEY!,
-            // optional:
-            // endpoints: ["/sign-up/email", "/sign-in/email", "/forget-password"],
-          }),
-        ]
-      : []),
-
     // Must stay last: lets auth.api.* set cookies from server actions.
     nextCookies(),
   ],
