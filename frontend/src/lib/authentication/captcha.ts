@@ -8,4 +8,8 @@
  * The answer is checked in bot-check.ts, not by Better Auth's captcha plugin: that one only sees
  * requests to /api/auth/*, and these forms use server actions.
  */
-export const CAPTCHA_ENABLED = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+// Turnstile is switched off for now, even where its keys are set. Set back to true to turn it on.
+export const TURNSTILE_SWITCHED_ON = false;
+
+export const CAPTCHA_ENABLED =
+  TURNSTILE_SWITCHED_ON && Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);

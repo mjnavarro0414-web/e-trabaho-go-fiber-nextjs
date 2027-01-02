@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { TURNSTILE_SWITCHED_ON } from "@/lib/authentication/captcha";
+
 // Each test loads the settings afresh, which is slow the first time.
 vi.setConfig({ testTimeout: 30_000 });
 beforeEach(() => vi.resetModules());
@@ -22,7 +24,7 @@ describe("bot check", () => {
     expect(await (await load())(answer())).toBeNull();
   });
 
-  it("only lets through what Cloudflare confirms", async () => {
+  it.skipIf(!TURNSTILE_SWITCHED_ON)("only lets through what Cloudflare confirms", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "site");
@@ -78,12 +80,14 @@ describe("settings for a public site", () => {
     ["EMAIL_FROM", { EMAIL_FROM: "" }],
     ["BETTER_AUTH_URL", { BETTER_AUTH_URL: "http://trabaho.test" }],
     ["TURNSTILE_SECRET_KEY", { TURNSTILE_SECRET_KEY: "" }],
-    [
-      "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
-      { NEXT_PUBLIC_TURNSTILE_SITE_KEY: "", TURNSTILE_SECRET_KEY: "" },
-    ],
   ])("refuses to start over %s", async (name, changes) => {
     expect(await problems(changes)).toContain(name);
+  });
+
+  it.skipIf(!TURNSTILE_SWITCHED_ON)("refuses to start without the Turnstile keys", async () => {
+    expect(
+      await problems({ NEXT_PUBLIC_TURNSTILE_SITE_KEY: "", TURNSTILE_SECRET_KEY: "" }),
+    ).toContain("NEXT_PUBLIC_TURNSTILE_SITE_KEY");
   });
 
   it("lets a production build run on this computer without them", async () => {

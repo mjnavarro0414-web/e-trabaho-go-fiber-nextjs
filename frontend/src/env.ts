@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { TURNSTILE_SWITCHED_ON } from "@/lib/authentication/captcha";
+
 /**
  * Server-side environment variables, validated once at startup.
  * Never import this file from a Client Component.
@@ -73,7 +75,7 @@ const envSchema = z
         "EMAIL_FROM",
         "Use an address on your own domain, verified in Resend. The resend.dev address only reaches your own inbox, so nobody else could confirm their email",
       );
-    if (isPublic && !env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
+    if (TURNSTILE_SWITCHED_ON && isPublic && !env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
       required(
         "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
         "Required on a public site for the bot check. Get both Turnstile keys from the Cloudflare dashboard",
