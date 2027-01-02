@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
     "172.31.208.1",
     "192.168.0.25",
     "192.168.1.4",
-    "192.168.1.28",
+    "192.168.1.12",
   ],
   poweredByHeader: false,
   cacheComponents: true,

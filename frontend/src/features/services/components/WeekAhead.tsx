@@ -84,7 +84,7 @@ export async function WeekAhead({
           );
         })}
       </ol>
-      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-muted">
+      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink">
         {[
           ["bg-ink", t("Job")],
           ["border border-dashed border-ink", t("Request")],
@@ -96,7 +96,7 @@ export async function WeekAhead({
             : []),
         ].map(([swatch, label]) => (
           <li key={label} className="flex items-center gap-1.5">
-            <span aria-hidden="true" className={cn("size-2.5", swatch)} />
+            <span aria-hidden="true" className={cn("size-3.5", swatch)} />
             {label}
           </li>
         ))}
@@ -126,7 +126,7 @@ async function Half({
   return (
     <div
       className={cn(
-        "min-h-16 min-w-0 border-l border-line p-1.5 text-xs leading-snug md:h-24 md:border-l-0",
+        "min-h-16 min-w-0 border-l border-line p-1.5 text-sm leading-snug md:h-24 md:border-l-0 md:text-xs",
         half === "am" && "md:border-b",
         isFree && (half === "am" ? "bg-[var(--art-sun)]" : "bg-[var(--art-blue)]"),
       )}

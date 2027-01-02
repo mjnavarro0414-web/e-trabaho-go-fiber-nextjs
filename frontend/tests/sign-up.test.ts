@@ -4,6 +4,7 @@ import { signInAction, signUpAction } from "@/actions/auth";
 import { db } from "@/db";
 import { session, user } from "@/db/schema";
 import { auth } from "@/lib/authentication/auth";
+import { EMAIL_VERIFICATION_REQUIRED } from "@/lib/authentication/verification";
 
 import { sentEmails, submit } from "./helpers";
 
@@ -32,7 +33,7 @@ async function emailedLink() {
   return printed.mock.calls.flat().join("\n").match(/http\S+verify-email\?\S+/)?.[0];
 }
 
-it("lets nobody in until they open the link sent to their email", async () => {
+it.skipIf(!EMAIL_VERIFICATION_REQUIRED)("lets nobody in until they open the link sent to their email", async () => {
   const person = { email: "ana@example.test", password: "maliit na bangka 42" };
 
   expect(await submit(signUpAction, person)).toMatchObject({ url: "/verify-email" });
@@ -50,4 +51,11 @@ it("lets nobody in until they open the link sent to their email", async () => {
     { verified: true },
   ]);
   expect(await submit(signInAction, person)).toMatchObject({ url: "/" });
+});
+
+it.skipIf(EMAIL_VERIFICATION_REQUIRED)("signs people in right after they sign up", async () => {
+  const person = { email: "ben@example.test", password: "maliit na bangka 42" };
+
+  expect(await submit(signUpAction, person)).toMatchObject({ url: "/dashboard" });
+  expect(await db.select().from(session)).toHaveLength(1);
 });

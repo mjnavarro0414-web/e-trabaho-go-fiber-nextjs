@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TURNSTILE_SWITCHED_ON } from "@/lib/authentication/captcha";
+import { EMAIL_VERIFICATION_REQUIRED } from "@/lib/authentication/verification";
 
 // Each test loads the settings afresh, which is slow the first time.
 vi.setConfig({ testTimeout: 30_000 });
@@ -76,12 +77,25 @@ describe("settings for a public site", () => {
   });
 
   it.each([
-    ["EMAIL_FROM", { EMAIL_FROM: "E-Trabaho <onboarding@resend.dev>" }],
-    ["EMAIL_FROM", { EMAIL_FROM: "" }],
     ["BETTER_AUTH_URL", { BETTER_AUTH_URL: "http://trabaho.test" }],
-    ["TURNSTILE_SECRET_KEY", { TURNSTILE_SECRET_KEY: "" }],
   ])("refuses to start over %s", async (name, changes) => {
     expect(await problems(changes)).toContain(name);
+  });
+
+  it.skipIf(!EMAIL_VERIFICATION_REQUIRED).each([
+    { EMAIL_FROM: "E-Trabaho <onboarding@resend.dev>" },
+    { EMAIL_FROM: "" },
+  ])("refuses to start with the resend.dev sender: %o", async (changes) => {
+    expect(await problems(changes)).toContain("EMAIL_FROM");
+  });
+
+  it.skipIf(EMAIL_VERIFICATION_REQUIRED)("only warns about the resend.dev sender", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await problems({ EMAIL_FROM: "" })).toBe("");
+  });
+
+  it.skipIf(!TURNSTILE_SWITCHED_ON)("refuses to start with half the Turnstile keys", async () => {
+    expect(await problems({ TURNSTILE_SECRET_KEY: "" })).toContain("TURNSTILE_SECRET_KEY");
   });
 
   it.skipIf(!TURNSTILE_SWITCHED_ON)("refuses to start without the Turnstile keys", async () => {

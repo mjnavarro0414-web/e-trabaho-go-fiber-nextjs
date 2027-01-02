@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { TURNSTILE_SWITCHED_ON } from "@/lib/authentication/captcha";
+import { EMAIL_VERIFICATION_REQUIRED } from "@/lib/authentication/verification";
 
 /**
  * Server-side environment variables, validated once at startup.
@@ -70,11 +71,19 @@ const envSchema = z
 
     if (isPublic && protocol !== "https:")
       required("BETTER_AUTH_URL", "A public site must use https, or nobody stays signed in");
-    if (isPublic && /@resend\.dev\b/i.test(env.EMAIL_FROM))
-      required(
-        "EMAIL_FROM",
-        "Use an address on your own domain, verified in Resend. The resend.dev address only reaches your own inbox, so nobody else could confirm their email",
-      );
+    if (isPublic && /@resend\.dev\b/i.test(env.EMAIL_FROM)) {
+      // Without email verification only password-reset emails depend on it, so the site may
+      // still start, but those emails reach nobody but the Resend account's own inbox.
+      if (EMAIL_VERIFICATION_REQUIRED)
+        required(
+          "EMAIL_FROM",
+          "Use an address on your own domain, verified in Resend. The resend.dev address only reaches your own inbox, so nobody else could confirm their email",
+        );
+      else
+        console.warn(
+          "⚠️ EMAIL_FROM uses resend.dev: password-reset emails will only reach your own Resend inbox. Use an address on your own domain, verified in Resend.",
+        );
+    }
     if (TURNSTILE_SWITCHED_ON && isPublic && !env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
       required(
         "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
@@ -84,7 +93,10 @@ const envSchema = z
     const pairs = [
       ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"],
       ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
-      ["NEXT_PUBLIC_TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"],
+      // While Turnstile is switched off its keys are ignored, so a half-set pair doesn't matter.
+      ...(TURNSTILE_SWITCHED_ON
+        ? ([["NEXT_PUBLIC_TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"]] as const)
+        : []),
     ] as const;
 
     for (const [id, secret] of pairs) {

@@ -9,4 +9,5 @@
  * arrive (in development they are printed to the server console instead). env.ts refuses to
  * start a public site without them.
  */
-export const EMAIL_VERIFICATION_REQUIRED: boolean = true;
+// Switched off for now: people are signed in right after signing up. Set back to true to turn it on.
+export const EMAIL_VERIFICATION_REQUIRED: boolean = false;

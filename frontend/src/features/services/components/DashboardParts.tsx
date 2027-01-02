@@ -27,7 +27,7 @@ export function Stats({
         <div key={label} className="flex flex-col border-r border-b border-line p-5">
           <dt className="label text-ink-muted">{label}</dt>
           <dd className="display mt-4 text-4xl">{value}</dd>
-          <dd className="mt-2 text-xs text-ink-muted">{note}</dd>
+          <dd className="mt-2 text-sm text-ink-muted">{note}</dd>
         </div>
       ))}
     </dl>
@@ -36,7 +36,7 @@ export function Stats({
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mt-5 border-y border-line py-5 text-sm leading-relaxed text-ink-muted">
+    <p className="mt-5 border-y border-line py-5 text-base leading-relaxed text-ink-muted">
       {children}
     </p>
   );

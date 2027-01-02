@@ -945,11 +945,13 @@ export const tl: Messages = {
   "When you accept, you and the client can see each other's contact number.":
     "Kapag tinanggap mo, makikita ninyo ng client ang contact number ng isa't isa.",
   "Accepted jobs": "Mga tinanggap na trabaho",
-  "Open offers": "Mga bukas na alok",
-  "On the job board": "Nasa job board",
   "Change free times": "Baguhin ang libreng oras",
-  "No requests right now. When a client asks to book you, it shows up at the top of this page.":
-    "Walang request ngayon. Kapag may client na gustong mag-book sa iyo, lalabas ito sa itaas ng page na ito.",
+  "Needs your attention": "Kailangan ng pansin mo",
+  "Nothing to do right now. When a client asks to book you, it shows up here.":
+    "Wala kang kailangang gawin ngayon. Kapag may client na gustong mag-book sa iyo, lalabas ito rito.",
+  "Your numbers": "Ang mga numero mo",
+  "Offers you posted on the job board": "Mga alok na ipinost mo sa job board",
+  "More options": "Iba pang opsyon",
   "Did you come?": "Dumating ka ba?",
   "The client says you didn't come to these. If you don't answer, admins see it as a no-show.":
     "Sabi ng client, hindi ka dumating sa mga ito. Kung hindi ka sasagot, makikita ng mga admin na hindi ka sumipot.",
@@ -972,7 +974,6 @@ export const tl: Messages = {
     "Tingnan sa job board kung sino ang nangangailangan ng tulong.",
   "Open job board": "Buksan ang job board",
   "No price agreed yet": "Wala pang napagkasunduang presyo",
-  "Contact number:": "Contact number:",
   "Call {name}, {number}": "Tawagan si {name}, {number}",
   "the client": "ang client",
   "Client rating:": "Rating ng client:",
